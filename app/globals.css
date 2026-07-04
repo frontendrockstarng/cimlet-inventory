@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAFAF8;
+  --foreground: #111111;
+  
+  --primary: #C39200;
+  --black-accent: #111111;
+  --off-white: #FAFAF8;
+  --gray-accent: #6B7280;
+  --light-border: #E5E7EB;
+
+  --radius-card: 16px;
+  --radius-btn: 14px;
+  --radius-input: 12px;
+
+  --shadow-subtle: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  
+  --color-primary: var(--primary);
+  --color-black-accent: var(--black-accent);
+  --color-off-white: var(--off-white);
+  --color-gray-accent: var(--gray-accent);
+  --color-light-border: var(--light-border);
+
+  --radius-card: var(--radius-card);
+  --radius-btn: var(--radius-btn);
+  --radius-input: var(--radius-input);
+
+  --shadow-subtle: var(--shadow-subtle);
+  
+  --font-sans: var(--font-geist-sans), Inter, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Inter, sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom accessible focus states */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Scrollbar customization matching minimal design */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--light-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-accent);
+}
