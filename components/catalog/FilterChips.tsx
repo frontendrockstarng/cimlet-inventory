@@ -6,11 +6,13 @@ import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Define the filter categories and options
+// NOTE: These options must be kept in sync with FilterSidebar.tsx and the
+// server-side filter logic in app/page.tsx.
 const FILTER_CATEGORIES = [
   {
     id: 'brand',
     label: 'Brand',
-    options: ['Apple', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'MSI', 'Razer'],
+    options: ['Apple', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'MSI', 'Microsoft', 'Razer', 'Victus'],
   },
   {
     id: 'price',
@@ -25,12 +27,12 @@ const FILTER_CATEGORIES = [
   {
     id: 'processor',
     label: 'Processor',
-    options: ['Apple M1/M2/M3', 'Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Ryzen 5', 'Ryzen 7', 'Ryzen 9'],
+    options: ['Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Intel Ultra 5', 'Intel Ultra 7', 'Intel Ultra 9', 'AMD Ryzen 3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'Apple M1', 'Apple M2', 'Apple M3'],
   },
   {
     id: 'ram',
     label: 'RAM',
-    options: ['8GB', '12GB', '16GB', '24GB', '32GB', '64GB'],
+    options: ['8GB', '12GB', '16GB', '24GB', '32GB', '36GB', '64GB'],
   },
   {
     id: 'storage',
@@ -40,7 +42,7 @@ const FILTER_CATEGORIES = [
   {
     id: 'gpu',
     label: 'GPU',
-    options: ['Integrated', 'RTX 3060', 'RTX 4050', 'RTX 4060', 'RTX 4070', 'RTX 4080', 'Radeon'],
+    options: ['Integrated', 'RTX 3050 TI', 'RTX 4050', 'RTX 4060', 'RTX 4070', 'RTX 5060', 'RTX 5080', 'Radeon'],
   },
 ];
 

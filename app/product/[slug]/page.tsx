@@ -6,7 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { Product } from '@/types';
 import { ImageGallery } from '@/components/catalog/ImageGallery';
 import { Button } from '@/components/ui/button';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, getProductCleanModel, getProductCleanTitle } from '@/lib/utils';
+
 
 // Mock database to fallback to if page matches a demo laptop
 const MOCK_PRODUCTS: Product[] = [
@@ -245,6 +246,9 @@ Is this device still available?`;
     { label: 'Availability', value: product.status },
   ];
 
+  const cleanTitle = getProductCleanTitle(product.brand, product.model);
+  const cleanModel = getProductCleanModel(product.brand, product.model);
+
   return (
     <div className="min-h-screen bg-off-white pb-24 sm:pb-12">
       {/* Top back navigation */}
@@ -264,7 +268,7 @@ Is this device still available?`;
           
           {/* Left Column: Image Gallery (Span 7) */}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <ImageGallery images={product.product_images || []} productName={`${product.brand} ${product.model}`} />
+            <ImageGallery images={product.product_images || []} productName={cleanTitle} />
           </div>
 
           {/* Right Column: Details & CTA (Span 5) */}
@@ -292,13 +296,13 @@ Is this device still available?`;
                   {product.brand}
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-black-accent leading-tight font-sans">
-                  {product.model}
+                  {cleanModel}
                 </h1>
               </div>
 
               {/* Specs line summary */}
               <p className="mt-3 text-sm text-gray-accent font-sans">
-                {product.processor} • {product.ram} RAM • {product.storage} {product.gpu ? `• ${product.gpu}` : ''}
+                {product.brand} • {product.processor} • {product.ram} RAM • {product.storage} {product.gpu ? `• ${product.gpu}` : ''}
               </p>
 
               {/* Price Tag */}

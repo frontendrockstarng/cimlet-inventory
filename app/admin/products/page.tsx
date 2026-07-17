@@ -21,7 +21,8 @@ import { supabase } from '@/lib/supabase';
 import { Product } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn, getProductCleanTitle } from '@/lib/utils';
+
 
 const MOCK_PRODUCTS: Product[] = [
   { id: 'mock-1', slug: 'apple-macbook-pro-16-m3-max', brand: 'Apple', model: 'MacBook Pro 16" (M3 Max)', price: 3499, quantity: 3, condition: 'New', processor: 'Apple M3 Max', generation: 'Late 2023', ram: '36GB', storage: '1TB SSD', gpu: '30-core GPU', screen_size: '16.2 inch', description: null, status: 'Available', created_at: new Date().toISOString(), product_images: [{ id: 'img-1', product_id: 'mock-1', image_url: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=60', display_order: 1 }] },
@@ -389,6 +390,8 @@ export default function AdminProductsPage() {
                   const primaryImage = product.product_images?.sort((a, b) => a.display_order - b.display_order)[0];
                   const isUpdatingStatus = statusUpdateId === product.id;
 
+                  const cleanTitle = getProductCleanTitle(product.brand, product.model);
+
                   return (
                     <tr key={product.id} className="hover:bg-off-white/40 transition-colors group">
                       {/* Product Info */}
@@ -398,7 +401,7 @@ export default function AdminProductsPage() {
                             {primaryImage ? (
                               <Image
                                 src={primaryImage.image_url}
-                                alt={`${product.brand} ${product.model}`}
+                                alt={cleanTitle}
                                 fill
                                 className="object-cover"
                               />
@@ -410,7 +413,7 @@ export default function AdminProductsPage() {
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className="font-semibold text-black-accent text-[13px] truncate leading-tight">
-                              {product.brand} {product.model}
+                              {cleanTitle}
                             </span>
                             <div className="mt-0.5">
                               <ConditionBadge condition={product.condition} />
@@ -422,7 +425,7 @@ export default function AdminProductsPage() {
                       {/* Specs */}
                       <td className="px-4 py-3 hidden md:table-cell">
                         <span className="text-xs text-gray-accent font-mono">
-                          {product.processor} · {product.ram} · {product.storage}
+                          {product.brand} · {product.processor} · {product.ram} · {product.storage}
                         </span>
                       </td>
 

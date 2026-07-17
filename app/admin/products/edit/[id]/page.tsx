@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { Product } from '@/types';
 import { ProductForm } from '@/components/admin/ProductForm';
 import { BackLink } from '@/components/admin/BackLink';
+import { getProductCleanTitle } from '@/lib/utils';
+
 
 const MOCK_PRODUCTS: Product[] = [
   { id: 'mock-1', slug: 'apple-macbook-pro-16-m3-max', brand: 'Apple', model: 'MacBook Pro 16" (M3 Max)', price: 3499, quantity: 3, condition: 'New', processor: 'Apple M3 Max', generation: 'Late 2023', ram: '36GB', storage: '1TB SSD', gpu: '30-core GPU', screen_size: '16.2 inch', description: 'The ultimate pro laptop. Supercharged by the M3 Max chip with a 16-inch Liquid Retina XDR display, incredible battery life, and pro ports.', status: 'Available', created_at: new Date().toISOString(), product_images: [{ id: 'img-1-1', product_id: 'mock-1', image_url: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=60', display_order: 1 }] },
@@ -67,7 +69,7 @@ export default async function EditProductPage({ params }: EditPageProps) {
         <p className="mt-1 text-sm text-gray-accent font-sans">
           Editing:{' '}
           <span className="font-semibold text-black-accent">
-            {product.brand} {product.model}
+            {getProductCleanTitle(product.brand, product.model)}
           </span>
         </p>
       </div>

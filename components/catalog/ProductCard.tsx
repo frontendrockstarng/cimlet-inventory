@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Cpu, ShieldAlert } from 'lucide-react';
 import { Product } from '@/types';
-import { cn, formatPrice } from '@/lib/utils';
+import { cn, formatPrice, getProductCleanTitle } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 interface ProductCardProps {
@@ -25,6 +25,8 @@ export function ProductCard({ product, isAdminView = false }: ProductCardProps) 
   // Format price
   const formattedPrice = formatPrice(product.price);
 
+  const cleanTitle = getProductCleanTitle(product.brand, product.model);
+
   return (
     <motion.div
       whileHover={{ scale: 1.02, y: -4 }}
@@ -36,7 +38,7 @@ export function ProductCard({ product, isAdminView = false }: ProductCardProps) 
         {primaryImage ? (
           <Image
             src={primaryImage}
-            alt={`${product.brand} ${product.model}`}
+            alt={cleanTitle}
             fill
             sizes="(max-w-768px) 100vw, (max-w-1200px) 50vw, 25vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -88,14 +90,16 @@ export function ProductCard({ product, isAdminView = false }: ProductCardProps) 
       <div className="flex flex-1 flex-col pt-4">
         {/* Title */}
         <h3 className="text-[16px] font-semibold tracking-tight text-black-accent line-clamp-1 group-hover:text-primary transition-colors font-sans">
-          {product.brand} {product.model}
+          {cleanTitle}
         </h3>
 
         {/* Short specs line */}
         <div className="mt-2 text-xs text-gray-accent/80 font-sans leading-relaxed min-h-[38px] flex flex-col justify-center">
           <div className="flex items-center gap-1">
             <Cpu className="h-3 w-3 shrink-0 text-gray-accent/50" />
-            <span className="line-clamp-1">{product.processor} {product.generation ? `(${product.generation})` : ''}</span>
+            <span className="line-clamp-1">
+              <span className="font-semibold text-black-accent/70">{product.brand}</span> · {product.processor} {product.generation ? `(${product.generation})` : ''}
+            </span>
           </div>
           <div className="mt-0.5 text-gray-accent/70 font-mono text-[11px]">
             {product.ram} RAM • {product.storage} {product.gpu ? `• ${product.gpu}` : ''}

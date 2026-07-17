@@ -4,7 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Product } from '@/types';
 import { StatCard } from '@/components/admin/StatCard';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, getProductCleanTitle } from '@/lib/utils';
+
 import {
   PlusCircle,
   ArrowRight,
@@ -147,21 +148,23 @@ export function DashboardContent({ products, isSupabaseConfigured }: DashboardCo
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-border/60">
-                {recentProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-off-white/40 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-black-accent text-[13px] line-clamp-1">
-                          {product.brand} {product.model}
-                        </span>
-                        <span className="text-[11px] text-gray-accent font-mono">
-                          {product.ram} · {product.storage}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 hidden sm:table-cell">
-                      <span className="text-xs text-gray-accent">{product.condition}</span>
-                    </td>
+                {recentProducts.map((product) => {
+                  const cleanTitle = getProductCleanTitle(product.brand, product.model);
+                  return (
+                    <tr key={product.id} className="hover:bg-off-white/40 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-black-accent text-[13px] line-clamp-1">
+                            {cleanTitle}
+                          </span>
+                          <span className="text-[11px] text-gray-accent font-mono">
+                            {product.brand} · {product.ram} · {product.storage}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 hidden sm:table-cell">
+                        <span className="text-xs text-gray-accent">{product.condition}</span>
+                      </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-black-accent text-[13px]">
                         {formatPrice(product.price)}
@@ -192,7 +195,8 @@ export function DashboardContent({ products, isSupabaseConfigured }: DashboardCo
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

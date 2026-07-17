@@ -6,11 +6,13 @@ import { ChevronDown, SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Define the filter categories and options
+// NOTE: These options must be kept in sync with FilterChips.tsx and the
+// server-side filter logic in app/page.tsx.
 const FILTER_CATEGORIES = [
   {
     id: 'brand',
     label: 'Brand',
-    options: ['Apple', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'MSI', 'Microsoft', 'Surface', 'Victus'],
+    options: ['Apple', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'MSI', 'Microsoft', 'Razer', 'Victus'],
   },
   {
     id: 'price',
@@ -25,12 +27,12 @@ const FILTER_CATEGORIES = [
   {
     id: 'processor',
     label: 'Processor',
-    options: ['Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Intel Ultra 5', 'Intel Ultra 7', 'Intel Ultra 9', 'AMD Ryzen 3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'M1', 'M2', 'M3'],
+    options: ['Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Intel Ultra 5', 'Intel Ultra 7', 'Intel Ultra 9', 'AMD Ryzen 3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'Apple M1', 'Apple M2', 'Apple M3'],
   },
   {
     id: 'ram',
     label: 'RAM Memory',
-    options: ['8GB', '12GB', '16GB', '24GB', '32GB', '64GB'],
+    options: ['8GB', '12GB', '16GB', '24GB', '32GB', '36GB', '64GB'],
   },
   {
     id: 'storage',

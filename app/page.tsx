@@ -99,7 +99,7 @@ const MOCK_PRODUCTS: Product[] = [
     price: 2175000,
     quantity: 1,
     condition: 'Used',
-    processor: 'Ryzen 9',
+    processor: 'AMD Ryzen 9',
     generation: '7000 Series',
     ram: '16GB',
     storage: '1TB SSD',
@@ -171,6 +171,71 @@ const MOCK_PRODUCTS: Product[] = [
   }
 ];
 
+// Delimiter for multi-value filter params that avoids collision with commas in labels
+const FILTER_DELIMITER = '|';
+
+// Integrated GPU keywords — if a product's GPU contains any of these, it counts as "Integrated"
+const INTEGRATED_GPU_KEYWORDS = ['intel iris', 'intel uhd', 'intel hd', 'integrated', 'apple', 'core gpu', 'amd radeon (integrated)'];
+
+/**
+ * Check if a product's GPU value matches the "Integrated" filter option.
+ */
+function isIntegratedGpu(gpuValue: string | null): boolean {
+  if (!gpuValue) return false;
+  const lower = gpuValue.toLowerCase();
+  return INTEGRATED_GPU_KEYWORDS.some((kw) => lower.includes(kw)) || /^\d+-core gpu$/i.test(gpuValue);
+}
+
+/**
+ * Check if a product's GPU matches any of the selected GPU filter values.
+ * Uses partial matching for discrete GPUs and semantic matching for "Integrated".
+ */
+function matchesGpuFilter(gpuValue: string | null, selectedGpus: string[]): boolean {
+  if (!gpuValue) return false;
+  return selectedGpus.some((filterGpu) => {
+    if (filterGpu === 'Integrated') {
+      return isIntegratedGpu(gpuValue);
+    }
+    if (filterGpu === 'Radeon') {
+      // Match dedicated Radeon GPUs but not "Intel Iris" etc.
+      const lower = gpuValue.toLowerCase();
+      return lower.includes('radeon') && !lower.includes('integrated');
+    }
+    // For specific GPU models like "RTX 4060" — partial match
+    return gpuValue.toLowerCase().includes(filterGpu.toLowerCase());
+  });
+}
+
+/**
+ * Check if a product's processor matches any of the selected processor filter values.
+ * Uses case-insensitive partial matching.
+ */
+function matchesProcessorFilter(processorValue: string, selectedProcessors: string[]): boolean {
+  const lower = processorValue.toLowerCase();
+  return selectedProcessors.some((filterProc) => lower.includes(filterProc.toLowerCase()));
+}
+
+/**
+ * Parse the price filter param. Uses pipe delimiter to avoid comma collision.
+ */
+function parsePriceRanges(priceParam: string): string[] {
+  return priceParam.split(FILTER_DELIMITER).filter(Boolean);
+}
+
+/**
+ * Check if a price matches any of the selected price range labels.
+ */
+function matchesPriceFilter(price: number, selectedRanges: string[]): boolean {
+  return selectedRanges.some((range) => {
+    if (range === 'Under ₦500,000') return price < 500000;
+    if (range === '₦500,000 - ₦1,000,000') return price >= 500000 && price <= 1000000;
+    if (range === '₦1,000,000 - ₦1,500,000') return price >= 1000000 && price <= 1500000;
+    if (range === '₦1,500,000 - ₦2,000,000') return price >= 1500000 && price <= 2000000;
+    if (range === '₦2,000,000+') return price > 2000000;
+    return true;
+  });
+}
+
 interface PageProps {
   searchParams: Promise<{
     q?: string;
@@ -220,38 +285,35 @@ export default async function CatalogPage({ searchParams }: PageProps) {
         );
       }
 
-      // Apply Brand Filter
+      // Apply Brand Filter (pipe-delimited)
       if (brand) {
-        query = query.in('brand', brand.split(','));
+        query = query.in('brand', brand.split(FILTER_DELIMITER));
       }
 
-      // Apply Condition Filter
+      // Apply Condition Filter (pipe-delimited)
       if (condition) {
-        query = query.in('condition', condition.split(','));
+        query = query.in('condition', condition.split(FILTER_DELIMITER));
       }
 
-      // Apply Processor Filter
+      // Apply Processor Filter (partial match via ilike, pipe-delimited)
       if (processor) {
-        // Need to check for partial matches for lists like M1/M2/M3
-        const processors = processor.split(',');
+        const processors = processor.split(FILTER_DELIMITER);
         const orConditions = processors.map((p) => `processor.ilike.%${p}%`).join(',');
         query = query.or(orConditions);
       }
 
-      // Apply RAM Filter
+      // Apply RAM Filter (pipe-delimited)
       if (ram) {
-        query = query.in('ram', ram.split(','));
+        query = query.in('ram', ram.split(FILTER_DELIMITER));
       }
 
-      // Apply Storage Filter
+      // Apply Storage Filter (pipe-delimited)
       if (storage) {
-        query = query.in('storage', storage.split(','));
+        query = query.in('storage', storage.split(FILTER_DELIMITER));
       }
 
-      // Apply GPU Filter
-      if (gpu) {
-        query = query.in('gpu', gpu.split(','));
-      }
+      // GPU filter is applied client-side after fetch because we need semantic "Integrated" matching
+      // that can't easily be expressed as a single Supabase filter.
 
       // Execute Query
       const { data, error } = await query.order('created_at', { ascending: false });
@@ -259,19 +321,16 @@ export default async function CatalogPage({ searchParams }: PageProps) {
       if (error) throw error;
       products = data || [];
 
-      // Apply Client-Side Price Filtering (easier to handle complex range logic)
+      // Apply Client-Side GPU Filtering
+      if (gpu && products.length > 0) {
+        const selectedGpus = gpu.split(FILTER_DELIMITER);
+        products = products.filter((p) => matchesGpuFilter(p.gpu, selectedGpus));
+      }
+
+      // Apply Client-Side Price Filtering (pipe-delimited, handles complex range logic)
       if (price && products.length > 0) {
-        const priceRanges = price.split(',');
-        products = products.filter((p) => {
-          return priceRanges.some((range) => {
-            if (range === 'Under ₦500,000') return p.price < 500000;
-            if (range === '₦500,000 - ₦1,000,000') return p.price >= 500000 && p.price <= 1000000;
-            if (range === '₦1,000,000 - ₦1,500,000') return p.price >= 1000000 && p.price <= 1500000;
-            if (range === '₦1,500,000 - ₦2,000,000') return p.price >= 1500000 && p.price <= 2000000;
-            if (range === '₦2,000,000+') return p.price > 2000000;
-            return true;
-          });
-        });
+        const priceRanges = parsePriceRanges(price);
+        products = products.filter((p) => matchesPriceFilter(p.price, priceRanges));
       }
 
       // If Supabase is connected but empty, let's load mock data for demonstration
@@ -308,57 +367,46 @@ export default async function CatalogPage({ searchParams }: PageProps) {
         if (!matchesSearch) return false;
       }
 
-      // Brand
+      // Brand (pipe-delimited)
       if (brand) {
-        const brands = brand.split(',');
+        const brands = brand.split(FILTER_DELIMITER);
         if (!brands.includes(p.brand)) return false;
       }
 
-      // Condition
+      // Condition (pipe-delimited)
       if (condition) {
-        const conditions = condition.split(',');
+        const conditions = condition.split(FILTER_DELIMITER);
         if (!conditions.includes(p.condition)) return false;
       }
 
-      // Processor
+      // Processor (partial match, pipe-delimited)
       if (processor) {
-        const processors = processor.split(',');
-        const matchesProcessor = processors.some((proc) =>
-          p.processor.toLowerCase().includes(proc.toLowerCase())
-        );
-        if (!matchesProcessor) return false;
+        const processors = processor.split(FILTER_DELIMITER);
+        if (!matchesProcessorFilter(p.processor, processors)) return false;
       }
 
-      // RAM
+      // RAM (pipe-delimited)
       if (ram) {
-        const rams = ram.split(',');
+        const rams = ram.split(FILTER_DELIMITER);
         if (!rams.includes(p.ram)) return false;
       }
 
-      // Storage
+      // Storage (pipe-delimited)
       if (storage) {
-        const storages = storage.split(',');
+        const storages = storage.split(FILTER_DELIMITER);
         if (!storages.includes(p.storage)) return false;
       }
 
-      // GPU
+      // GPU (semantic match, pipe-delimited)
       if (gpu) {
-        const gpus = gpu.split(',');
-        if (!p.gpu || !gpus.includes(p.gpu)) return false;
+        const gpus = gpu.split(FILTER_DELIMITER);
+        if (!matchesGpuFilter(p.gpu, gpus)) return false;
       }
 
-      // Price
+      // Price (pipe-delimited)
       if (price) {
-        const priceRanges = price.split(',');
-        const matchesPrice = priceRanges.some((range) => {
-          if (range === 'Under ₦500,000') return p.price < 500000;
-          if (range === '₦500,000 - ₦1,000,000') return p.price >= 500000 && p.price <= 1000000;
-          if (range === '₦1,000,000 - ₦1,500,000') return p.price >= 1000000 && p.price <= 1500000;
-          if (range === '₦1,500,000 - ₦2,000,000') return p.price >= 1500000 && p.price <= 2000000;
-          if (range === '₦2,000,000+') return p.price > 2000000;
-          return true;
-        });
-        if (!matchesPrice) return false;
+        const priceRanges = parsePriceRanges(price);
+        if (!matchesPriceFilter(p.price, priceRanges)) return false;
       }
 
       return true;
